@@ -9,9 +9,9 @@ def get_highest_grade(grades):
     return max(grades)
 
 def is_valid_grade(grade):
-    return isinstance(grade, int) and 0 <= grade <= 100
+    return type(grade) is int and 0 <= grade <= 100
 
 def get_status(grade):
     if is_valid_grade(grade):
-        return "Passed" if grade >= 50 else "Failed"
+        return "Passed" if grade >= 60 else "Failed"
     return "Invalid Grade"

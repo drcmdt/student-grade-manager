@@ -4,7 +4,7 @@ from grades import calculate_average, get_highest_grade, is_valid_grade, get_sta
 def test_calculate_average():
     assert calculate_average([100]) == 100
     assert calculate_average([50, 50]) == 50
-    assert calculate_average([100, 0, 50]) == 66.66666666666666
+    assert calculate_average([100, 0, 50]) == 50
     assert calculate_average([]) == 0
 
 def test_get_highest_grade():

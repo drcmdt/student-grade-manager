@@ -1,5 +1,7 @@
 from flask import Flask, request, render_template_string, redirect
 
+import grades
+
 app = Flask(__name__)
 
 # Store student records in a list of dictionaries
@@ -43,7 +45,7 @@ HTML_TEMPLATE = '''
             <td>{{ student['id'] }}</td>
             <td>{{ student['name'] }}</td>
             <td>{{ student['grade'] }}</td>
-            <td><a href="/delete/{{ student['id'] }}" style="color: red;">Delete</a></td>
+            <td><form method="POST" action="/delete/{{ student['id'] }}"><button type="submit" style="color: red;">Delete</button></form></td>
         </tr>
         {% endfor %}
     </table>
@@ -68,23 +70,19 @@ def count_students(students_list):
 
 def calculate_average_grade(students_list):
     """Calculate the average grade of all students."""
-    if not students_list:
-        return 0.0
-    total = sum(student['grade'] for student in students_list)
-    return round(total / len(students_list), 2)
+    return round(grades.calculate_average([s['grade'] for s in students_list]), 2)
 
 def find_highest_grade_student(students_list):
     """Find the student with the highest grade."""
     if not students_list:
         return None, None
-    highest_student = max(students_list, key=lambda s: s['grade'])
+    highest = grades.get_highest_grade([s['grade'] for s in students_list])
+    highest_student = next(s for s in students_list if s['grade'] == highest)
     return highest_student['name'], highest_student['grade']
 
 def get_status(grade):
     """Determine the status of a grade."""
-    if grades.is_valid_grade(grade):
-        return "Passed" if grades.get_status(grade) == "Passed" else "Failed"
-    return "Invalid Grade"
+    return grades.get_status(grade)
 
 @app.route('/', methods=['GET', 'POST'])
 def index():
@@ -101,12 +99,13 @@ def index():
             try:
                 grade = int(grade_str)
                 
-                if grade < 0 or grade > 100:
+                if not grades.is_valid_grade(grade):
                     error_message = "Grade must be between 0 and 100."
                 else:
                     global student_id_counter
                     student_id_counter += 1
                     students.append({'id': student_id_counter, 'name': name, 'grade': grade})
+                    return redirect('/')
             except ValueError:
                 error_message = "Grade must be an integer."
     
@@ -126,7 +125,7 @@ def index():
                                    failed_students_count=failed_students_count,
                                    error_message=error_message)
 
-@app.route('/delete/<int:student_id>', methods=['GET', 'POST'])
+@app.route('/delete/<int:student_id>', methods=['POST'])
 def delete_student(student_id):
     """Delete a student by their ID."""
     global students
