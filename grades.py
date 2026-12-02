@@ -9,7 +9,7 @@ def get_highest_grade(grades):
     return max(grades)
 
 def is_valid_grade(grade):
-    return isinstance(grade, int) and 0 <= grade <= 100
+    return isinstance(grade, int) and not isinstance(grade, bool) and 0 <= grade <= 100
 
 def get_status(grade):
     if is_valid_grade(grade):

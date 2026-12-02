@@ -3,7 +3,7 @@ from grades import calculate_average, get_highest_grade, is_valid_grade, get_sta
 
 def test_calculate_average_normal():
     grades = [85, 90, 78, 92]
-    assert calculate_average(grades) == 88.75
+    assert calculate_average(grades) == 86.25
 
 def test_calculate_average_empty():
     assert calculate_average([]) == 0
