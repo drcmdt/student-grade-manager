@@ -13,6 +13,9 @@ RUN pip install --no-cache-dir .
 # Copy the app.py file into the container
 COPY app.py .
 
+# Copy the grades.py file into the container
+COPY grades.py .
+
 # Expose TCP port 5000
 EXPOSE 5000
 
