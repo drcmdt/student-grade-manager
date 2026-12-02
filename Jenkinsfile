@@ -63,7 +63,9 @@ pipeline {
                     curl --fail \
                       --retry 10 \
                       --retry-delay 2 \
-                      --retry-connrefused \
+                      --retry-all-errors \
+                      --connect-timeout 5 \
+                      --max-time 10 \
                       http://127.0.0.1:5000/
                 '''
             }
@@ -77,6 +79,11 @@ pipeline {
 
         failure {
             echo 'Pipeline failed. Check console output.'
+
+            sh '''
+                docker ps -a --filter name=$CONTAINER_NAME
+                docker logs --tail 50 $CONTAINER_NAME || true
+            '''
         }
     }
 }
