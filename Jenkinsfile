@@ -2,9 +2,12 @@ pipeline {
     agent any
 
     options {
-        gitPollingInterval 120
         skipDefaultCheckout()
         disableConcurrentBuilds()
+    }
+
+    triggers {
+        pollSCM('H/2 * * * *')
     }
 
     stages {
