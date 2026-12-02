@@ -53,6 +53,8 @@ HTML_TEMPLATE = '''
     <p>Total students: {{ total_students }}</p>
     <p>Average grade: {{ average_grade }}</p>
     <p>Highest grade student: {{ highest_student_name }} (Grade: {{ highest_student_grade }})</p>
+    <p>Passed students: {{ passed_students_count }}</p>
+    <p>Failed students: {{ failed_students_count }}</p>
     {% else %}
     <p>No students registered yet.</p>
     {% endif %}
@@ -77,6 +79,12 @@ def find_highest_grade_student(students_list):
         return None, None
     highest_student = max(students_list, key=lambda s: s['grade'])
     return highest_student['name'], highest_student['grade']
+
+def get_status(grade):
+    """Determine the status of a grade."""
+    if grades.is_valid_grade(grade):
+        return "Passed" if grades.get_status(grade) == "Passed" else "Failed"
+    return "Invalid Grade"
 
 @app.route('/', methods=['GET', 'POST'])
 def index():
@@ -106,12 +114,16 @@ def index():
     total_students = count_students(students)
     average_grade = calculate_average_grade(students)
     highest_student_name, highest_student_grade = find_highest_grade_student(students)
+    passed_students_count = sum(1 for student in students if grades.get_status(student['grade']) == "Passed")
+    failed_students_count = sum(1 for student in students if grades.get_status(student['grade']) == "Failed")
     
     return render_template_string(HTML_TEMPLATE, students=students, 
                                    total_students=total_students,
                                    average_grade=average_grade,
                                    highest_student_name=highest_student_name,
                                    highest_student_grade=highest_student_grade,
+                                   passed_students_count=passed_students_count,
+                                   failed_students_count=failed_students_count,
                                    error_message=error_message)
 
 @app.route('/delete/<int:student_id>', methods=['GET', 'POST'])
