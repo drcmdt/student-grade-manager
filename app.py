@@ -4,8 +4,77 @@ app = Flask(__name__)
 
 students = []
 
+<<<<<<< HEAD
 @app.route('/')
 def index():
+=======
+def calculate_average(grades):
+    if not grades:
+        return 0
+    return sum(grades) / len(grades)
+
+def get_highest_grade(grades):
+    if not grades:
+        return 0
+    return max(grades)
+
+def is_valid_grade(grade):
+    return isinstance(grade, int) and 0 <= grade <= 100
+
+def get_status(grade):
+    if is_valid_grade(grade):
+        return 'Passed' if grade >= 60 else 'Failed'
+    return 'Invalid Grade'
+
+@app.route('/', methods=['GET', 'POST'])
+def index():
+    if request.method == 'POST':
+        name = request.form['name']
+        grade = request.form['grade']
+        try:
+            grade = int(grade)
+            if not is_valid_grade(grade):
+                return "Grade must be between 0 and 100."
+            student_id = len(students)
+            students.append({'id': student_id, 'name': name, 'grade': grade})
+            return render_template_string('''
+                <html>
+                <head>
+                    <title>Student Records</title>
+                </head>
+                <body>
+                    <h1>Student Records</h1>
+                    <table border="1">
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Grade</th>
+                            <th>Delete</th>
+                        </tr>
+                        {% for student in students %}
+                        <tr>
+                            <td>{{ student.id }}</td>
+                            <td>{{ student.name }}</td>
+                            <td>{{ student.grade }}</td>
+                            <td><form method="post" action="/delete/{{ student.id }}">
+                                <input type="hidden" name="id" value="{{ student.id }}">
+                                <input type="submit" value="Delete">
+                            </form></td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                    <h2>Statistics</h2>
+                    <p>Registered Students: {{ len(students) }}</p>
+                    <p>Average Grade: {{ average_grade }}</p>
+                    <p>Highest Grade: {{ highest_grade }}</p>
+                    <p>Passed Students: {{ passed_students }}</p>
+                    <p>Failed Students: {{ failed_students }}</p>
+                </body>
+                </html>
+            ''', students=students, average_grade=calculate_average([student['grade'] for student in students]), highest_grade=get_highest_grade([student['grade'] for student in students]), passed_students=sum(1 for student in students if get_status(student['grade']) == 'Passed'), failed_students=sum(1 for student in students if get_status(student['grade']) == 'Failed'))
+        except ValueError:
+            return "Invalid grade. Please enter a number."
+>>>>>>> 49381c2 (feat: add functions for grade validation, average, highest grade calculation, and student pass/fail status calculation)
     return render_template_string('''
         <!DOCTYPE html>
         <html>
