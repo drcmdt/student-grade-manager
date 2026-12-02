@@ -4,28 +4,6 @@ app = Flask(__name__)
 
 students = []
 
-<<<<<<< HEAD
-@app.route('/')
-def index():
-=======
-def calculate_average(grades):
-    if not grades:
-        return 0
-    return sum(grades) / len(grades)
-
-def get_highest_grade(grades):
-    if not grades:
-        return 0
-    return max(grades)
-
-def is_valid_grade(grade):
-    return isinstance(grade, int) and 0 <= grade <= 100
-
-def get_status(grade):
-    if is_valid_grade(grade):
-        return 'Passed' if grade >= 60 else 'Failed'
-    return 'Invalid Grade'
-
 @app.route('/', methods=['GET', 'POST'])
 def index():
     if request.method == 'POST':
@@ -33,9 +11,9 @@ def index():
         grade = request.form['grade']
         try:
             grade = int(grade)
-            if not is_valid_grade(grade):
-                return "Grade must be between 0 and 100."
-            student_id = len(students)
+            if not name or grade < 0 or grade > 100:
+                raise ValueError("Invalid input.")
+            student_id = len(students) + 1
             students.append({'id': student_id, 'name': name, 'grade': grade})
             return render_template_string('''
                 <html>
@@ -72,9 +50,8 @@ def index():
                 </body>
                 </html>
             ''', students=students, average_grade=calculate_average([student['grade'] for student in students]), highest_grade=get_highest_grade([student['grade'] for student in students]), passed_students=sum(1 for student in students if get_status(student['grade']) == 'Passed'), failed_students=sum(1 for student in students if get_status(student['grade']) == 'Failed'))
-        except ValueError:
-            return "Invalid grade. Please enter a number."
->>>>>>> 49381c2 (feat: add functions for grade validation, average, highest grade calculation, and student pass/fail status calculation)
+        except ValueError as e:
+            return f"Error: {e}"
     return render_template_string('''
         <!DOCTYPE html>
         <html>
@@ -110,7 +87,7 @@ def index():
         </html>
     ''')
 
-@app.route('/', methods=['POST'])
+@app.route('/add_student', methods=['POST'])
 def add_student():
     name = request.form['name']
     grade = request.form['grade']
