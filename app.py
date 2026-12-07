@@ -1,4 +1,4 @@
-from flask import Flask, request, render_template_string, redirect
+from flask import Flask, request, render_template_string, redirect, jsonify
 
 import grades
 
@@ -135,6 +135,11 @@ def delete_student(student_id):
     
     # Redirect back to main page
     return redirect('/')
+
+@app.route('/api/students', methods=['GET'])
+def get_students():
+    """Return all registered students in JSON format."""
+    return jsonify(students)
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000)
